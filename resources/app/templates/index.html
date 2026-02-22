@@ -1,0 +1,1066 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>نظام إدارة المطعم - Dashboard</title>
+    <!-- Font Awesome للأيقونات الاحترافية -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Bootstrap للتصميم المتجاوب -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/css/bootstrap.min.css" rel="stylesheet">
+    <!-- أنماط مخصصة -->
+    <link rel="stylesheet" href="/static/styles.css">
+    <!-- Scripts -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/js/bootstrap.bundle.min.js"></script>
+    <script src="/static/error-handler.js"></script>
+    <script src="/static/missing_functions.js"></script>
+    <script src="/static/app_fixes.js"></script>
+    <script src="/static/order_status_display.js"></script>
+    <script src="/static/receipt_printer.js"></script>
+    <script src="/static/app.js" defer></script>
+</head>
+<body>
+    <div id="app">
+        <!-- ===== شريط المدير العلوي (ثابت دائماً) ===== -->
+        <div style="position: sticky; top: 0; z-index: 999; background: linear-gradient(135deg, #1e3a8a 0%, #3b82f6 100%); padding: 0.5rem 1.5rem; box-shadow: 0 2px 8px rgba(0,0,0,0.1); display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #60a5fa;">
+            <!-- العنوان -->
+            <div style="color: white; font-size: 1rem; font-weight: 600; display: flex; align-items: center; gap: 0.5rem;">
+                <i class="fas fa-utensils" style="font-size: 1.1rem;"></i>
+                <span>نظام إدارة المطعم</span>
+            </div>
+            
+            <!-- زر مدير النظام -->
+            <button onclick="navigateTo(null, 'admin')" style="background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%); color: white; border: none; padding: 0.5rem 1.25rem; border-radius: 8px; cursor: pointer; font-weight: 600; transition: all 0.3s ease; display: inline-flex; align-items: center; gap: 0.5rem; font-size: 0.9rem; box-shadow: 0 2px 6px rgba(239,68,68,0.3);" onmouseover="this.style.transform='translateY(-2px)'; this.style.boxShadow='0 4px 12px rgba(239,68,68,0.4)'" onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='0 2px 6px rgba(239,68,68,0.3)'">
+                <i class="fas fa-user-shield" style="font-size: 1rem;"></i>
+                <span>مدير النظام</span>
+            </button>
+        </div>
+        
+        <!-- ===== الجسم الرئيسي ===== -->
+        <div class="main-wrapper">
+
+            <!-- ===== شريط الملاحة الجانبي الأيمن ===== -->
+            <aside class="nav-sidebar">
+                <!-- أيقونات الملاحة -->
+                <nav class="nav-icons">
+                    <button class="nav-icon-btn active" data-page="dashboard" onclick="navigateTo(event, 'dashboard')" title="لوحة التحكم">
+                        <i class="fas fa-chart-line"></i> لوحة التحكم
+                    </button>
+                    <button class="nav-icon-btn" data-page="orders" onclick="navigateTo(event, 'orders')" title="الطلبات">
+                        <i class="fas fa-receipt"></i> الطلبات
+                    </button>
+                    <button class="nav-icon-btn" data-page="menu" onclick="navigateTo(event, 'menu')" title="القائمة">
+                        <i class="fas fa-book"></i> القائمة
+                    </button>
+                    <button class="nav-icon-btn" data-page="inventory" onclick="navigateTo(event, 'inventory')" title="المخزون">
+                        <i class="fas fa-boxes"></i> المخزون
+                    </button>
+                    <button class="nav-icon-btn" data-page="delivery" onclick="navigateTo(event, 'delivery')" title="التوصيل">
+                        <i class="fas fa-truck"></i> التوصيل
+                    </button>
+                    <button class="nav-icon-btn" data-page="invoices" onclick="navigateTo(event, 'invoices')" title="الفواتير">
+                        <i class="fas fa-file-invoice"></i> الفواتير
+                    </button>
+                    <button class="nav-icon-btn" data-page="employees" onclick="navigateTo(event, 'employees')" title="الموظفون">
+                        <i class="fas fa-users"></i> الموظفون
+                    </button>
+                    <button class="nav-icon-btn" data-page="analytics" onclick="navigateTo(event, 'analytics')" title="التحليلات">
+                        <i class="fas fa-chart-bar"></i> التحليلات
+                    </button>
+                    <button class="nav-icon-btn" data-page="revenue" onclick="navigateTo(event, 'revenue')" title="الإيرادات">
+                        <i class="fas fa-money-bill-wave"></i> الإيرادات
+                    </button>
+                </nav>
+
+                <!-- زر الإعدادات -->
+                <div style="margin-top: auto; padding: var(--spacing-md);">
+                    <button class="nav-icon-btn" data-page="settings" onclick="navigateTo(null, 'settings')" title="الإعدادات" style="width: 100%; background: var(--gray-100);">
+                        <i class="fas fa-cog"></i> الإعدادات
+                    </button>
+                </div>
+            </aside>
+
+            <!-- ===== حاوية الإشعارات ===== -->
+            <div class="notification-container" id="notificationContainer"></div>
+
+            <!-- ===== المحتوى الرئيسي ===== -->
+            <main class="content">
+
+                <!-- ===== لوحة التحكم ===== -->
+                <div id="dashboard-page" class="page active">
+                    <!-- Header Section -->
+                    <div style="background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%); padding: 2.5rem; border-radius: var(--radius-xl); margin-bottom: 2rem; color: white; box-shadow: var(--shadow-xl); position: relative; overflow: hidden;">
+                        <div style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; opacity: 0.1; background-image: repeating-linear-gradient(45deg, transparent, transparent 35px, rgba(255,255,255,.1) 35px, rgba(255,255,255,.1) 70px);"></div>
+                        <div style="position: relative; z-index: 1;">
+                            <h1 style="margin-bottom: 0.5rem; font-size: 2.25rem; font-weight: 700;">
+                                <i class="fas fa-tachometer-alt"></i> لوحة التحكم الرئيسية
+                            </h1>
+                            <p style="margin: 0; font-size: 1.1rem; opacity: 0.95;">
+                                مرحباً بك في نظام إدارة مطعم المغربي المتقدم
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- أزرار الطلبات السريعة -->
+                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 1.5rem; margin-bottom: 2rem;">
+                        <!-- أيقونة طلبات التوصيل -->
+                        <div onclick="showNewOrderModal('delivery')" style="background: linear-gradient(135deg, #06b6d4 0%, #0891b2 100%); padding: 2rem; border-radius: var(--radius-xl); color: white; box-shadow: var(--shadow-lg); cursor: pointer; transition: all 0.3s; position: relative; overflow: hidden;" onmouseover="this.style.transform='translateY(-5px)'; this.style.boxShadow='0 10px 25px rgba(6,182,212,0.4)'" onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='var(--shadow-lg)'">
+                            <div style="position: absolute; top: -30px; right: -30px; width: 120px; height: 120px; background: rgba(255,255,255,0.1); border-radius: 50%;"></div>
+                            <div style="position: relative; z-index: 1; text-align: center;">
+                                <i class="fas fa-shipping-fast" style="font-size: 3.5rem; margin-bottom: 1rem; display: block;"></i>
+                                <h2 style="margin: 0; font-size: 1.5rem; font-weight: 700;">طلبات التوصيل</h2>
+                                <p style="margin: 0.5rem 0 0; opacity: 0.9;">إنشاء طلب توصيل جديد</p>
+                            </div>
+                        </div>
+
+                        <!-- أيقونة طلبات الصالة -->
+                        <div onclick="showNewOrderModal('in_house')" style="background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%); padding: 2rem; border-radius: var(--radius-xl); color: white; box-shadow: var(--shadow-lg); cursor: pointer; transition: all 0.3s; position: relative; overflow: hidden;" onmouseover="this.style.transform='translateY(-5px)'; this.style.boxShadow='0 10px 25px rgba(245,158,11,0.4)'" onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='var(--shadow-lg)'">
+                            <div style="position: absolute; top: -30px; right: -30px; width: 120px; height: 120px; background: rgba(255,255,255,0.1); border-radius: 50%;"></div>
+                            <div style="position: relative; z-index: 1; text-align: center;">
+                                <i class="fas fa-chair" style="font-size: 3.5rem; margin-bottom: 1rem; display: block;"></i>
+                                <h2 style="margin: 0; font-size: 1.5rem; font-weight: 700;">طلبات الصالة</h2>
+                                <p style="margin: 0.5rem 0 0; opacity: 0.9;">إنشاء طلب صالة جديد</p>
+                            </div>
+                        </div>
+                    </div>
+
+
+
+                    <!-- تفاصيل حالات الطلبات -->
+                    <div style="background: white; padding: 1.5rem; border-radius: var(--radius-lg); box-shadow: var(--shadow-md); margin-bottom: 1.5rem;">
+                        <h3 style="color: var(--primary); margin-bottom: 1rem; font-size: 1.1rem; font-weight: 600;">
+                            <i class="fas fa-clipboard-list"></i> تفاصيل حالات الطلبات
+                        </h3>
+                        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 0.75rem;">
+                            <!-- قيد الانتظار -->
+                            <div style="background: linear-gradient(135deg, #fbbf24 0%, #f59e0b 100%); padding: 0.875rem; border-radius: var(--radius-md); color: white; text-align: center; box-shadow: 0 2px 6px rgba(251, 191, 36, 0.3);">
+                                <i class="fas fa-clock" style="font-size: 1.5rem; opacity: 1; margin-bottom: 0.25rem;"></i>
+                                <p style="margin: 0; font-size: 0.7rem; opacity: 0.9; margin-bottom: 0.25rem;">قيد الانتظار</p>
+                                <h3 style="margin: 0; font-size: 1.5rem; font-weight: 700;" id="stat-pending">0</h3>
+                            </div>
+                            
+                            <!-- قيد التحضير -->
+                            <div style="background: linear-gradient(135deg, #60a5fa 0%, #3b82f6 100%); padding: 0.875rem; border-radius: var(--radius-md); color: white; text-align: center; box-shadow: 0 2px 6px rgba(96, 165, 250, 0.3);">
+                                <i class="fas fa-fire-burner" style="font-size: 1.5rem; opacity: 1; margin-bottom: 0.25rem;"></i>
+                                <p style="margin: 0; font-size: 0.7rem; opacity: 0.9; margin-bottom: 0.25rem;">قيد التحضير</p>
+                                <h3 style="margin: 0; font-size: 1.5rem; font-weight: 700;" id="stat-preparing">0</h3>
+                            </div>
+                            
+                            <!-- جاهز للتوصيل -->
+                            <div style="background: linear-gradient(135deg, #a78bfa 0%, #8b5cf6 100%); padding: 0.875rem; border-radius: var(--radius-md); color: white; text-align: center; box-shadow: 0 2px 6px rgba(167, 139, 250, 0.3);">
+                                <i class="fas fa-box-open" style="font-size: 1.5rem; opacity: 1; margin-bottom: 0.25rem;"></i>
+                                <p style="margin: 0; font-size: 0.7rem; opacity: 0.9; margin-bottom: 0.25rem;">جاهز</p>
+                                <h3 style="margin: 0; font-size: 1.5rem; font-weight: 700;" id="stat-ready">0</h3>
+                            </div>
+                            
+                            <!-- في الطريق -->
+                            <div style="background: linear-gradient(135deg, #34d399 0%, #10b981 100%); padding: 0.875rem; border-radius: var(--radius-md); color: white; text-align: center; box-shadow: 0 2px 6px rgba(52, 211, 153, 0.3);">
+                                <i class="fas fa-shipping-fast" style="font-size: 1.5rem; opacity: 1; margin-bottom: 0.25rem;"></i>
+                                <p style="margin: 0; font-size: 0.7rem; opacity: 0.9; margin-bottom: 0.25rem;">في الطريق</p>
+                                <h3 style="margin: 0; font-size: 1.5rem; font-weight: 700;" id="stat-delivering">0</h3>
+                            </div>
+                            
+                            <!-- تم التوصيل -->
+                            <div style="background: linear-gradient(135deg, #10b981 0%, #059669 100%); padding: 0.875rem; border-radius: var(--radius-md); color: white; text-align: center; box-shadow: 0 2px 6px rgba(16, 185, 129, 0.3);">
+                                <i class="fas fa-check-circle" style="font-size: 1.5rem; opacity: 1; margin-bottom: 0.25rem;"></i>
+                                <p style="margin: 0; font-size: 0.7rem; opacity: 0.9; margin-bottom: 0.25rem;">تم التوصيل</p>
+                                <h3 style="margin: 0; font-size: 1.5rem; font-weight: 700;" id="stat-delivered">0</h3>
+                            </div>
+                            
+                            <!-- ملغاة -->
+                            <div style="background: linear-gradient(135deg, #f87171 0%, #ef4444 100%); padding: 0.875rem; border-radius: var(--radius-md); color: white; text-align: center; box-shadow: 0 2px 6px rgba(248, 113, 113, 0.3);">
+                                <i class="fas fa-times-circle" style="font-size: 1.5rem; opacity: 1; margin-bottom: 0.25rem;"></i>
+                                <p style="margin: 0; font-size: 0.7rem; opacity: 0.9; margin-bottom: 0.25rem;">ملغاة</p>
+                                <h3 style="margin: 0; font-size: 1.5rem; font-weight: 700;" id="stat-cancelled">0</h3>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Quick Access Section -->
+                    <div style="margin-bottom: 1.5rem;">
+                        <h3 style="color: var(--primary); margin-bottom: 1rem; font-size: 1.1rem; font-weight: 600;">
+                            <i class="fas fa-rocket" style="font-size: 1rem;"></i> وصول سريع
+                        </h3>
+                        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 0.75rem;">
+                            <button class="btn" onclick="navigateTo(event, 'orders')" style="background: white; color: var(--primary); border: 2px solid var(--primary); display: flex; align-items: center; gap: 0.5rem; justify-content: center; padding: 0.75rem; font-size: 0.875rem;">
+                                <i class="fas fa-clipboard-list" style="font-size: 1.1rem;"></i>
+                                <span style="font-weight: 600;">الطلبات</span>
+                            </button>
+                            
+                            <button class="btn" onclick="navigateTo(event, 'menu')" style="background: white; color: #10b981; border: 2px solid #10b981; display: flex; align-items: center; gap: 0.5rem; justify-content: center; padding: 0.75rem; font-size: 0.875rem;">
+                                <i class="fas fa-utensils" style="font-size: 1.1rem;"></i>
+                                <span style="font-weight: 600;">القائمة</span>
+                            </button>
+                            
+                            <button class="btn" onclick="navigateTo(event, 'inventory')" style="background: white; color: #f59e0b; border: 2px solid #f59e0b; display: flex; align-items: center; gap: 0.5rem; justify-content: center; padding: 0.75rem; font-size: 0.875rem;">
+                                <i class="fas fa-boxes" style="font-size: 1.1rem;"></i>
+                                <span style="font-weight: 600;">المخزون</span>
+                            </button>
+                            
+                            <button class="btn" onclick="navigateTo(event, 'employees')" style="background: white; color: #8b5cf6; border: 2px solid #8b5cf6; display: flex; align-items: center; gap: 0.5rem; justify-content: center; padding: 0.75rem; font-size: 0.875rem;">
+                                <i class="fas fa-users" style="font-size: 1.1rem;"></i>
+                                <span style="font-weight: 600;">الموظفين</span>
+                            </button>
+                            
+                            <button class="btn" onclick="navigateTo(event, 'delivery')" style="background: white; color: #06b6d4; border: 2px solid #06b6d4; display: flex; align-items: center; gap: 0.5rem; justify-content: center; padding: 0.75rem; font-size: 0.875rem;">
+                                <i class="fas fa-shipping-fast" style="font-size: 1.1rem;"></i>
+                                <span style="font-weight: 600;">التوصيل</span>
+                            </button>
+                            
+                            <button class="btn" onclick="navigateTo(event, 'analytics')" style="background: white; color: #ec4899; border: 2px solid #ec4899; display: flex; align-items: center; gap: 0.5rem; justify-content: center; padding: 0.75rem; font-size: 0.875rem;">
+                                <i class="fas fa-chart-bar" style="font-size: 1.1rem;"></i>
+                                <span style="font-weight: 600;">التحليلات</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Actions & Reports -->
+                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 1rem;">
+                        <div class="info-card" style="padding: 1rem;">
+                            <h4 style="color: var(--primary); margin-bottom: 1rem; display: flex; align-items: center; gap: 0.5rem; font-size: 0.95rem;">
+                                <i class="fas fa-bolt" style="font-size: 0.9rem;"></i> إجراءات سريعة
+                            </h4>
+                            <div style="display: grid; gap: 0.75rem;">
+                                <button class="btn btn-success" onclick="showNewOrderModal()" style="width: 100%; justify-content: center; padding: 0.6rem; font-size: 0.875rem;">
+                                    <i class="fas fa-plus-circle"></i> طلب جديد
+                                </button>
+                                <button class="btn btn-primary" onclick="generateDailyReport()" style="width: 100%; justify-content: center; padding: 0.6rem; font-size: 0.875rem;">
+                                    <i class="fas fa-file-download"></i> تقرير اليوم
+                                </button>
+                            </div>
+                        </div>
+                        
+                        <div class="info-card" style="padding: 1rem;">
+                            <h4 style="color: var(--primary); margin-bottom: 1rem; display: flex; align-items: center; gap: 0.5rem; font-size: 0.95rem;">
+                                <i class="fas fa-info-circle" style="font-size: 0.9rem;"></i> معلومات النظام
+                            </h4>
+                            <div style="display: grid; gap: 0.6rem;">
+                                <div style="display: flex; justify-content: space-between; align-items: center; padding: 0.6rem; background: var(--gray-50); border-radius: var(--radius-md); font-size: 0.85rem;">
+                                    <span><i class="fas fa-database" style="color: var(--primary); font-size: 0.85rem;"></i> قاعدة البيانات</span>
+                                    <span class="badge badge-success" style="font-size: 0.75rem;">SQLite</span>
+                                </div>
+                                <div style="display: flex; justify-content: space-between; align-items: center; padding: 0.6rem; background: var(--gray-50); border-radius: var(--radius-md); font-size: 0.85rem;">
+                                    <span><i class="fas fa-code" style="color: var(--primary); font-size: 0.85rem;"></i> الإصدار</span>
+                                    <span class="badge badge-primary" style="font-size: 0.75rem;">v2.1.0</span>
+                                </div>
+                                <div style="display: flex; justify-content: space-between; align-items: center; padding: 0.6rem; background: var(--gray-50); border-radius: var(--radius-md); font-size: 0.85rem;">
+                                    <span><i class="fas fa-server" style="color: var(--primary); font-size: 0.85rem;"></i> الخادم</span>
+                                    <span class="badge badge-success" style="font-size: 0.75rem;">نشط</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ===== الطلبات ===== -->
+                <div id="orders-page" class="page">
+                    <div class="page-header">
+                        <h1><i class="fas fa-clipboard-list" style="color: var(--primary);"></i> إدارة الطلبات</h1>
+                        <button class="btn btn-success" onclick="showNewOrderModal()">
+                            <i class="fas fa-plus-circle"></i> طلب جديد
+                        </button>
+                    </div>
+                    <div id="orders-content"></div>
+                </div>
+
+                <!-- ===== صفحة مدير النظام ===== -->
+                <div id="admin-page" class="page">
+                    <div class="page-header">
+                        <h1><i class="fas fa-user-shield" style="color: var(--primary);"></i> مدير النظام</h1>
+                    </div>
+                    <div style="margin-top: 1.5rem;">
+                        <div style="background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%); border-radius: 12px; padding: 2rem; color: white; box-shadow: var(--shadow-lg);">
+                            <div style="display: flex; align-items: center; gap: 2rem;">
+                                <div style="width: 120px; height: 120px; background: rgba(255, 255, 255, 0.2); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 3rem;">
+                                    <i class="fas fa-user-tie"></i>
+                                </div>
+                                <div>
+                                    <h2 style="margin: 0;">م.فارس اسامه</h2>
+                                    <p style="margin: 0.5rem 0; font-size: 1.1rem; opacity: 0.9;">مدير نظام المطعم</p>
+                                    <p style="margin: 0; font-size: 0.95rem; opacity: 0.8;">
+                                        <i class="fas fa-phone"></i> 01500333447
+                                    </p>
+                                    <p style="margin: 0.5rem 0 0; font-size: 0.85rem;">
+                                        <i class="fas fa-circle" style="color: #10b981;"></i> متاح حالياً
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- الإحصائيات الإدارية -->
+                        <div style="margin-top: 1.5rem;">
+                            <h3 style="color: var(--primary); margin-bottom: 1.5rem; font-size: 1.25rem;"><i class="fas fa-chart-pie"></i> الإحصائيات الإدارية</h3>
+                            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem;">
+                                <div style="background: linear-gradient(135deg, #8b5cf6 0%, #7c3aed 100%); padding: 1.25rem; border-radius: var(--radius-lg); color: white; box-shadow: var(--shadow-md);">
+                                    <div style="display: flex; justify-content: space-between; align-items: center;">
+                                        <div>
+                                            <p style="margin: 0; opacity: 0.9; font-size: 0.85rem;">عدد الموظفين</p>
+                                            <h2 style="margin: 0.5rem 0 0; font-size: 2rem; font-weight: 700;" id="admin-employees-count">0</h2>
+                                        </div>
+                                        <i class="fas fa-users" style="font-size: 2.5rem; opacity: 0.3;"></i>
+                                    </div>
+                                </div>
+                                <div style="background: linear-gradient(135deg, #10b981 0%, #059669 100%); padding: 1.25rem; border-radius: var(--radius-lg); color: white; box-shadow: var(--shadow-md);">
+                                    <div style="display: flex; justify-content: space-between; align-items: center;">
+                                        <div>
+                                            <p style="margin: 0; opacity: 0.9; font-size: 0.85rem;">عدد الأصناف</p>
+                                            <h2 style="margin: 0.5rem 0 0; font-size: 2rem; font-weight: 700;" id="admin-items-count">0</h2>
+                                        </div>
+                                        <i class="fas fa-utensils" style="font-size: 2.5rem; opacity: 0.3;"></i>
+                                    </div>
+                                </div>
+                                <div style="background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%); padding: 1.25rem; border-radius: var(--radius-lg); color: white; box-shadow: var(--shadow-md);">
+                                    <div style="display: flex; justify-content: space-between; align-items: center;">
+                                        <div>
+                                            <p style="margin: 0; opacity: 0.9; font-size: 0.85rem;">عدد العملاء</p>
+                                            <h2 style="margin: 0.5rem 0 0; font-size: 2rem; font-weight: 700;" id="admin-customers-count">0</h2>
+                                        </div>
+                                        <i class="fas fa-user-friends" style="font-size: 2.5rem; opacity: 0.3;"></i>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ===== القائمة ===== -->
+                <div id="menu-page" class="page">
+                    <div class="page-header">
+                        <h1><i class="fas fa-utensils" style="color: var(--success);"></i> قائمة الطعام</h1>
+                        <button class="btn btn-success" onclick="showAddMenuItemModal()">
+                            <i class="fas fa-plus-circle"></i> إضافة صنف
+                        </button>
+                    </div>
+                    <div id="menu-content"></div>
+                </div>
+
+                <!-- ===== المخزون ===== -->
+                <div id="inventory-page" class="page">
+                    <div class="page-header">
+                        <h1><i class="fas fa-warehouse" style="color: #f59e0b;"></i> إدارة المخزون</h1>
+                        <button class="btn btn-success" onclick="showAddInventoryModal()">
+                            <i class="fas fa-plus-circle"></i> إضافة مادة
+                        </button>
+                    </div>
+                    <div id="inventory-content"></div>
+                </div>
+
+                <!-- ===== التوصيل ===== -->
+                <div id="delivery-page" class="page">
+                    <div class="page-header">
+                        <h1><i class="fas fa-shipping-fast" style="color: #06b6d4;"></i> إدارة التوصيل</h1>
+                        <button class="btn btn-success" onclick="showAddDeliveryModal()">
+                            <i class="fas fa-plus-circle"></i> توصيل جديد
+                        </button>
+                    </div>
+                    <div id="delivery-content"></div>
+                </div>
+
+                <!-- ===== الفواتير ===== -->
+                <div id="invoices-page" class="page">
+                    <div class="page-header">
+                        <h1><i class="fas fa-file-invoice-dollar" style="color: var(--info);"></i> الفواتير</h1>
+                        <button class="btn btn-sm" onclick="printAllInvoices()" style="background: #10b981; color: white; border: none; padding: 0.5rem 1rem; border-radius: 6px; transition: all 0.2s;">
+                            <i class="fas fa-print"></i> طباعة جميع الفواتير
+                        </button>
+                    </div>
+                    <div id="invoices-content"></div>
+                </div>
+
+                <!-- ===== الموظفون ===== -->
+                <div id="employees-page" class="page">
+                    <div class="page-header">
+                        <h1><i class="fas fa-user-tie" style="color: #8b5cf6;"></i> إدارة الموظفين</h1>
+                        <button class="btn btn-success" onclick="showAddEmployeeModal()">
+                            <i class="fas fa-user-plus"></i> إضافة موظف
+                        </button>
+                    </div>
+                    <div id="employees-content"></div>
+                </div>
+
+                <!-- ===== التحليلات المتقدمة ===== -->
+                <div id="analytics-page" class="page">
+                    <div class="page-header">
+                        <h1><i class="fas fa-chart-line" style="color: #ec4899;"></i> التحليلات والتقارير</h1>
+                    </div>
+                    
+                    <!-- إحصائيات المبيعات -->
+                    <div class="info-card" style="margin-bottom: 2rem;">
+                        <h4 style="color: var(--primary); margin-bottom: 1.5rem;">
+                            <i class="fas fa-chart-line"></i> تحليلات المبيعات (آخر 7 أيام)
+                        </h4>
+                        <div id="sales-analytics"></div>
+                    </div>
+
+                    <!-- أكثر الأصناف مبيعاً -->
+                    <div class="info-card" style="margin-bottom: 2rem;">
+                        <h4 style="color: var(--primary); margin-bottom: 1.5rem;">
+                            <i class="fas fa-trophy"></i> أكثر الأصناف مبيعاً
+                        </h4>
+                        <div id="top-items"></div>
+                    </div>
+
+                    <!-- أداء الموظفين -->
+                    <div class="info-card" style="margin-bottom: 2rem;">
+                        <h4 style="color: var(--primary); margin-bottom: 1.5rem;">
+                            <i class="fas fa-users-cog"></i> أداء الموظفين
+                        </h4>
+                        <div id="employee-performance"></div>
+                    </div>
+
+                    <!-- تنبؤات المخزون -->
+                    <div class="info-card">
+                        <h4 style="color: var(--primary); margin-bottom: 1.5rem;">
+                            <i class="fas fa-brain"></i> تنبؤات المخزون
+                        </h4>
+                        <div id="stock-predictions"></div>
+                    </div>
+                </div>
+
+                <!-- ===== الإيرادات ===== -->
+                <div id="revenue-page" class="page">
+                    <div class="page-header" style="display: none;">
+                        <h1><i class="fas fa-money-bill-wave" style="color: #10b981;"></i> تقرير الإيرادات الشامل</h1>
+                    </div>
+
+                    <!-- الخانات الرئيسية الأربعة -->
+                    <div style="display: none; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1.5rem; margin-bottom: 2rem;">
+                        <!-- الدخل اليومي -->
+                        <div style="background: linear-gradient(135deg, #10b981 0%, #059669 100%); padding: 2rem; border-radius: var(--radius-xl); color: white; box-shadow: var(--shadow-lg); position: relative; overflow: hidden;">
+                            <div style="position: absolute; top: -20px; right: -20px; width: 100px; height: 100px; background: rgba(255,255,255,0.1); border-radius: 50%;"></div>
+                            <div style="position: relative; z-index: 1;">
+                                <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 1rem;">
+                                    <div>
+                                        <p style="margin: 0; opacity: 0.9; font-size: 0.85rem; font-weight: 500;">الدخل اليومي</p>
+                                        <h2 style="margin: 0.5rem 0 0; font-size: 2.5rem; font-weight: 700;" id="daily-income">0 ج.م</h2>
+                                    </div>
+                                    <i class="fas fa-calendar-day" style="font-size: 2.5rem; opacity: 0.3;"></i>
+                                </div>
+                                <div style="display: flex; align-items: center; gap: 0.5rem; padding: 0.75rem; background: rgba(255,255,255,0.15); border-radius: 8px; font-size: 0.8rem;">
+                                    <i class="fas fa-info-circle"></i>
+                                    <span>آخر تحديث: <span id="daily-time">الآن</span></span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- الدخل الشهري -->
+                        <div style="background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%); padding: 2rem; border-radius: var(--radius-xl); color: white; box-shadow: var(--shadow-lg); position: relative; overflow: hidden;">
+                            <div style="position: absolute; top: -20px; right: -20px; width: 100px; height: 100px; background: rgba(255,255,255,0.1); border-radius: 50%;"></div>
+                            <div style="position: relative; z-index: 1;">
+                                <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 1rem;">
+                                    <div>
+                                        <p style="margin: 0; opacity: 0.9; font-size: 0.85rem; font-weight: 500;">الدخل الشهري</p>
+                                        <h2 style="margin: 0.5rem 0 0; font-size: 2.5rem; font-weight: 700;" id="monthly-income">0 ج.م</h2>
+                                    </div>
+                                    <i class="fas fa-calendar-alt" style="font-size: 2.5rem; opacity: 0.3;"></i>
+                                </div>
+                                <div style="display: flex; align-items: center; gap: 0.5rem; padding: 0.75rem; background: rgba(255,255,255,0.15); border-radius: 8px; font-size: 0.8rem;">
+                                    <i class="fas fa-chart-line"></i>
+                                    <span id="monthly-trend">بيانات جاري تحميلها...</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- معدل الإنجاز -->
+                        <div style="background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%); padding: 2rem; border-radius: var(--radius-xl); color: white; box-shadow: var(--shadow-lg); position: relative; overflow: hidden;">
+                            <div style="position: absolute; top: -20px; right: -20px; width: 100px; height: 100px; background: rgba(255,255,255,0.1); border-radius: 50%;"></div>
+                            <div style="position: relative; z-index: 1;">
+                                <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 1rem;">
+                                    <div>
+                                        <p style="margin: 0; opacity: 0.9; font-size: 0.85rem; font-weight: 500;">معدل الإنجاز</p>
+                                        <h2 style="margin: 0.5rem 0 0; font-size: 2.5rem; font-weight: 700;" id="completion-rate-revenue">0%</h2>
+                                    </div>
+                                    <i class="fas fa-check-double" style="font-size: 2.5rem; opacity: 0.3;"></i>
+                                </div>
+                                <div style="width: 100%; background: rgba(255,255,255,0.2); border-radius: 20px; height: 6px; margin-top: 0.75rem; overflow: hidden;">
+                                    <div id="completion-bar" style="height: 100%; background: rgba(255,255,255,0.6); width: 0%; transition: width 0.5s ease;"></div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- متوسط قيمة الطلب -->
+                        <div style="background: linear-gradient(135deg, #8b5cf6 0%, #7c3aed 100%); padding: 2rem; border-radius: var(--radius-xl); color: white; box-shadow: var(--shadow-lg); position: relative; overflow: hidden;">
+                            <div style="position: absolute; top: -20px; right: -20px; width: 100px; height: 100px; background: rgba(255,255,255,0.1); border-radius: 50%;"></div>
+                            <div style="position: relative; z-index: 1;">
+                                <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 1rem;">
+                                    <div>
+                                        <p style="margin: 0; opacity: 0.9; font-size: 0.85rem; font-weight: 500;">متوسط قيمة الطلب</p>
+                                        <h2 style="margin: 0.5rem 0 0; font-size: 2.5rem; font-weight: 700;" id="avg-order-revenue">0 ج.م</h2>
+                                    </div>
+                                    <i class="fas fa-calculator" style="font-size: 2.5rem; opacity: 0.3;"></i>
+                                </div>
+                                <div style="padding: 0.75rem; background: rgba(255,255,255,0.15); border-radius: 8px; font-size: 0.8rem;">
+                                    <span id="avg-orders-count">0 طلب</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- قسم الإيرادات المكتملة والإحصائيات -->
+                    <div style="display: none; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1.5rem; margin-bottom: 2rem;">
+                        <!-- الإيرادات المكتملة -->
+                        <div style="background: white; padding: 1.5rem; border-radius: var(--radius-lg); box-shadow: var(--shadow-md); border-right: 5px solid #10b981;">
+                            <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 1rem;">
+                                <div>
+                                    <h3 style="margin: 0; color: #10b981; font-size: 1.1rem; font-weight: 600;">
+                                        <i class="fas fa-check-circle"></i> إيرادات مكتملة
+                                    </h3>
+                                    <p style="margin: 0.5rem 0 0; font-size: 0.85rem; color: #999;">طلبات مسلمة بنجاح</p>
+                                </div>
+                                <i class="fas fa-money-check-alt" style="font-size: 2.5rem; color: rgba(16,185,129,0.2);"></i>
+                            </div>
+                            <h2 style="margin: 0; font-size: 2rem; color: #10b981; font-weight: 700;" id="completed-revenue-total">0 ج.م</h2>
+                            <div style="margin-top: 1rem; padding: 0.75rem; background: #f0fdf4; border-radius: 8px; font-size: 0.85rem; color: #059669;">
+                                <i class="fas fa-info-circle"></i> من <span id="completed-orders-count">0</span> طلب مكتمل
+                            </div>
+                        </div>
+
+                        <!-- ملخص الحالات -->
+                        <div style="background: white; padding: 1.5rem; border-radius: var(--radius-lg); box-shadow: var(--shadow-md); border-right: 5px solid #3b82f6;">
+                            <h3 style="margin: 0 0 1rem; color: #3b82f6; font-size: 1.1rem; font-weight: 600;">
+                                <i class="fas fa-list-check"></i> ملخص حالات الطلبات
+                            </h3>
+                            <div style="display: grid; gap: 0.75rem;">
+                                <div style="display: flex; justify-content: space-between; padding: 0.75rem; background: #f3f4f6; border-radius: 6px;">
+                                    <span style="color: #666; font-weight: 500;">قيد الانتظار</span>
+                                    <span style="font-weight: 700; color: #f59e0b;" id="status-pending-rev">0</span>
+                                </div>
+                                <div style="display: flex; justify-content: space-between; padding: 0.75rem; background: #f3f4f6; border-radius: 6px;">
+                                    <span style="color: #666; font-weight: 500;">قيد التحضير</span>
+                                    <span style="font-weight: 700; color: #3b82f6;" id="status-preparing-rev">0</span>
+                                </div>
+                                <div style="display: flex; justify-content: space-between; padding: 0.75rem; background: #f3f4f6; border-radius: 6px;">
+                                    <span style="color: #666; font-weight: 500;">مكتملة</span>
+                                    <span style="font-weight: 700; color: #10b981;" id="status-delivered-rev">0</span>
+                                </div>
+                                <div style="display: flex; justify-content: space-between; padding: 0.75rem; background: #f3f4f6; border-radius: 6px;">
+                                    <span style="color: #666; font-weight: 500;">ملغاة</span>
+                                    <span style="font-weight: 700; color: #ef4444;" id="status-cancelled-rev">0</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- توزيع الإيرادات -->
+                        <div style="background: white; padding: 1.5rem; border-radius: var(--radius-lg); box-shadow: var(--shadow-md); border-right: 5px solid #8b5cf6;">
+                            <h3 style="margin: 0 0 1rem; color: #8b5cf6; font-size: 1.1rem; font-weight: 600;">
+                                <i class="fas fa-chart-pie"></i> توزيع الإيرادات
+                            </h3>
+                            <div style="display: grid; gap: 0.75rem;">
+                                <div style="display: flex; justify-content: space-between; padding: 0.75rem; background: #f3f4f6; border-radius: 6px;">
+                                    <span style="color: #666; font-weight: 500;">المبيعات الأساسية</span>
+                                    <span style="font-weight: 700; color: #111;" id="revenue-sales">0 ج.م</span>
+                                </div>
+                                <div style="display: flex; justify-content: space-between; padding: 0.75rem; background: #f3f4f6; border-radius: 6px;">
+                                    <span style="color: #666; font-weight: 500;">الضرائب (15%)</span>
+                                    <span style="font-weight: 700; color: #111;" id="revenue-taxes">0 ج.م</span>
+                                </div>
+                                <div style="display: flex; justify-content: space-between; padding: 0.75rem; background: #f3f4f6; border-radius: 6px;">
+                                    <span style="color: #666; font-weight: 500;">رسوم التوصيل</span>
+                                    <span style="font-weight: 700; color: #111;" id="revenue-delivery">0 ج.م</span>
+                                </div>
+                                <div style="display: flex; justify-content: space-between; padding: 0.75rem; background: linear-gradient(135deg, #f3f4f6 0%, #e5e7eb 100%); border-radius: 6px; border-top: 2px solid #8b5cf6;">
+                                    <span style="color: #8b5cf6; font-weight: 600;">الإجمالي النهائي</span>
+                                    <span style="font-weight: 700; color: #8b5cf6; font-size: 1.1rem;" id="revenue-total-final">0 ج.م</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- رسوم بيانية - إيرادات يومية -->
+                    <div style="background: white; padding: 1.5rem; border-radius: var(--radius-lg); box-shadow: var(--shadow-md); margin-bottom: 2rem;">
+                        <h3 style="margin: 0 0 1.5rem; color: var(--primary); font-size: 1.1rem; font-weight: 600;">
+                            <i class="fas fa-chart-line"></i> الإيرادات اليومية (آخر 7 أيام)
+                        </h3>
+                        <div style="height: 300px; background: linear-gradient(180deg, rgba(79,70,229,0.05) 0%, rgba(79,70,229,0) 100%); border-radius: 8px; display: flex; align-items: flex-end; gap: 1rem; padding: 1.5rem; overflow-x: auto;">
+                            <div id="daily-revenue-chart"></div>
+                        </div>
+                    </div>
+
+                    <!-- أزرار الإجراءات -->
+                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem;">
+                        <button class="btn btn-primary" onclick="exportRevenueReport()" style="padding: 1rem; font-size: 0.95rem;">
+                            <i class="fas fa-download"></i> تحميل التقرير
+                        </button>
+                        <button class="btn btn-success" onclick="printRevenueReport()" style="padding: 1rem; font-size: 0.95rem;">
+                            <i class="fas fa-print"></i> طباعة التقرير
+                        </button>
+                        <button class="btn btn-info" onclick="refreshRevenueData()" style="padding: 1rem; font-size: 0.95rem;">
+                            <i class="fas fa-sync-alt"></i> تحديث البيانات
+                        </button>
+                        <button class="btn btn-warning" onclick="showRevenueDetails()" style="padding: 1rem; font-size: 0.95rem;">
+                            <i class="fas fa-eye"></i> عرض التفاصيل
+                        </button>
+                    </div>
+                </div>
+
+                <!-- ===== الإعدادات ===== -->
+                <div id="settings-page" class="page">
+                    <div class="page-header">
+                        <h1><i class="fas fa-cogs" style="color: var(--primary);"></i> الإعدادات</h1>
+                    </div>
+
+                    <!-- إعدادات النظام -->
+                    <div class="info-card" style="margin-bottom: 2rem;">
+                        <h4 style="color: var(--primary); margin-bottom: 1.5rem;">
+                            <i class="fas fa-sliders-h"></i> إعدادات عامة
+                        </h4>
+                        <div style="display: grid; gap: 1.5rem;">
+                            <div>
+                                <label class="form-label">اسم المطعم</label>
+                                <input type="text" class="form-control" id="setting-restaurant-name" value="مطعم المغربي">
+                            </div>
+                            <div>
+                                <label class="form-label">العنوان</label>
+                                <input type="text" class="form-control" id="setting-address" value="القاهرة، مصر">
+                            </div>
+                            <div>
+                                <label class="form-label">الهاتف</label>
+                                <input type="text" class="form-control" id="setting-phone" value="01500333447">
+                            </div>
+                            <div>
+                                <label class="form-label">العملة</label>
+                                <select class="form-select" id="setting-currency">
+                                    <option value="EGP" selected>جنيه مصري (ج.م)</option>
+                                    <option value="USD">دولار ($)</option>
+                                    <option value="SAR">ريال سعودي (ر.س)</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- إعدادات الضرائب والخصم -->
+                    <div class="info-card" style="margin-bottom: 2rem;">
+                        <h4 style="color: var(--primary); margin-bottom: 1.5rem;">
+                            <i class="fas fa-percent"></i> الضرائب والخصومات
+                        </h4>
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem;">
+                            <div>
+                                <label class="form-label">نسبة الضريبة (%)</label>
+                                <input type="number" class="form-control" id="setting-tax" value="14" step="0.1">
+                            </div>
+                            <div>
+                                <label class="form-label">رسوم الخدمة (%)</label>
+                                <input type="number" class="form-control" id="setting-service" value="12" step="0.1">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- إعدادات الإشعارات -->
+                    <div class="info-card" style="margin-bottom: 2rem;">
+                        <h4 style="color: var(--primary); margin-bottom: 1.5rem;">
+                            <i class="fas fa-bell"></i> الإشعارات
+                        </h4>
+                        <div style="display: grid; gap: 1rem;">
+                            <label style="display: flex; align-items: center; gap: 1rem; cursor: pointer;">
+                                <input type="checkbox" id="setting-sound" checked style="width: 20px; height: 20px;">
+                                <div>
+                                    <strong>تفعيل الأصوات</strong>
+                                    <p style="margin: 0; font-size: 0.85rem; color: var(--gray-500);">تشغيل أصوات الإشعارات</p>
+                                </div>
+                            </label>
+                            <label style="display: flex; align-items: center; gap: 1rem; cursor: pointer;">
+                                <input type="checkbox" id="setting-notifications" checked style="width: 20px; height: 20px;">
+                                <div>
+                                    <strong>تفعيل التنبيهات</strong>
+                                    <p style="margin: 0; font-size: 0.85rem; color: var(--gray-500);">إظهار التنبيهات على الشاشة</p>
+                                </div>
+                            </label>
+                            <label style="display: flex; align-items: center; gap: 1rem; cursor: pointer;">
+                                <input type="checkbox" id="setting-low-stock" checked style="width: 20px; height: 20px;">
+                                <div>
+                                    <strong>تنبيهات المخزون المنخفض</strong>
+                                    <p style="margin: 0; font-size: 0.85rem; color: var(--gray-500);">تنبيه عند انخفاض المخزون</p>
+                                </div>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- إعدادات المظهر -->
+                    <div class="info-card" style="margin-bottom: 2rem;">
+                        <h4 style="color: var(--primary); margin-bottom: 1.5rem;">
+                            <i class="fas fa-palette"></i> المظهر
+                        </h4>
+                        <div style="display: grid; gap: 1rem;">
+                            <div>
+                                <label class="form-label">اللون الأساسي</label>
+                                <input type="color" class="form-control" id="setting-primary-color" value="#4f46e5" style="height: 50px;">
+                            </div>
+                            <label style="display: flex; align-items: center; gap: 1rem; cursor: pointer;">
+                                <input type="checkbox" id="setting-dark-mode" style="width: 20px; height: 20px;">
+                                <div>
+                                    <strong>الوضع الداكن</strong>
+                                    <p style="margin: 0; font-size: 0.85rem; color: var(--gray-500);">تفعيل الثيم الداكن (قريباً)</p>
+                                </div>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- إعدادات قاعدة البيانات -->
+                    <div class="info-card" style="margin-bottom: 2rem;">
+                        <h4 style="color: var(--primary); margin-bottom: 1.5rem;">
+                            <i class="fas fa-database"></i> قاعدة البيانات
+                        </h4>
+                        <div style="display: grid; gap: 1rem;">
+                            <div style="display: flex; justify-content: space-between; align-items: center; padding: 1rem; background: var(--gray-50); border-radius: var(--radius-lg);">
+                                <div>
+                                    <strong>النوع</strong>
+                                    <p style="margin: 0; color: var(--gray-600);">SQLite</p>
+                                </div>
+                                <span class="badge badge-success">متصلة</span>
+                            </div>
+                            <div style="display: grid; gap: 1rem;">
+                                <div style="display: flex; gap: 1rem;">
+                                    <button class="btn btn-primary" onclick="runDatabaseMaintenance()">
+                                        <i class="fas fa-tools"></i> صيانة قاعدة البيانات
+                                    </button>
+                                    <button class="btn btn-info" onclick="backupDatabase()">
+                                        <i class="fas fa-download"></i> نسخة احتياطية
+                                    </button>
+                                </div>
+                                <div style="padding: 1rem; background: #fef3f2; border-radius: var(--radius-lg); border: 2px solid var(--danger);">
+                                    <div style="display: flex; align-items: center; gap: 1rem; margin-bottom: 1rem;">
+                                        <i class="fas fa-exclamation-triangle" style="color: var(--danger); font-size: 1.5rem;"></i>
+                                        <div>
+                                            <strong style="color: var(--danger);">منطقة خطرة</strong>
+                                            <p style="margin: 0; font-size: 0.85rem; color: var(--gray-600);">حذف جميع البيانات بشكل نهائي</p>
+                                        </div>
+                                    </div>
+                                    <button class="btn btn-danger" onclick="deleteAllData()" style="width: 100%;">
+                                        <i class="fas fa-trash-alt"></i> حذف جميع البيانات
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- حفظ الإعدادات -->
+                    <div style="display: flex; gap: 1rem; justify-content: flex-end;">
+                        <button class="btn btn-success" onclick="saveSettings()">
+                            <i class="fas fa-save"></i> حفظ الإعدادات
+                        </button>
+                        <button class="btn btn-danger" onclick="resetSettings()">
+                            <i class="fas fa-undo"></i> استعادة الافتراضي
+                        </button>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+    
+    <!-- نموذج إنشاء طلب جديد -->
+    <div class="modal fade" id="newOrderModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">📋 طلب جديد</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <!-- القسم الأيمن: بيانات الطلب -->
+                    <div class="order-info-section">
+                        <form id="newOrderForm">
+                            <!-- اختيار نوع الطلب -->
+                            <div class="mb-3">
+                                <label class="form-label fw-bold">🎯 نوع الطلب</label>
+                                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem;">
+                                    <button type="button" class="btn btn-outline-primary order-type-btn active" data-type="in_house" onclick="selectOrderType(this, 'in_house')">
+                                        <i class="fas fa-home"></i> صالة
+                                    </button>
+                                    <button type="button" class="btn btn-outline-primary order-type-btn" data-type="delivery" onclick="selectOrderType(this, 'delivery')">
+                                        <i class="fas fa-truck"></i> توصيل
+                                    </button>
+                                </div>
+                                <input type="hidden" id="orderType" value="in_house">
+                            </div>
+
+                            <!-- بيانات العميل -->
+                            <div class="mb-3">
+                                <label class="form-label fw-bold">👤 اسم العميل <span id="customerNameOptional" style="font-size: 0.8rem; color: #999;">(اختياري)</span></label>
+                                <input type="text" class="form-control" id="customerName" placeholder="أدخل الاسم الكامل">
+                            </div>
+                            
+                            <div class="mb-3">
+                                <label class="form-label fw-bold">📱 رقم الهاتف <span id="customerPhoneOptional" style="font-size: 0.8rem; color: #999;">(اختياري)</span></label>
+                                <input type="tel" class="form-control" id="customerPhone" placeholder="مثال: 01012345678">
+                            </div>
+                            
+                            <!-- رقم الترابيزة - يظهر في الصالة فقط -->
+                            <div class="mb-3" id="tableNumberDiv">
+                                <label class="form-label fw-bold">🪑 رقم الترابيزة</label>
+                                <input type="text" class="form-control" id="tableNumber" placeholder="أدخل رقم الترابيزة (مثال: 5، A1)">
+                            </div>
+                            
+                            <!-- العنوان - يظهر في التوصيل فقط -->
+                            <div class="mb-3" id="addressDiv" style="display: none;">
+                                <label class="form-label fw-bold">📍 العنوان</label>
+                                <textarea class="form-control" id="customerAddress" placeholder="أدخل العنوان كاملاً (الحي، الشارع، رقم البناء)" rows="2"></textarea>
+                            </div>
+                            
+                            <!-- سعر التوصيل -->
+                            <div class="mb-3" id="deliveryFeeDiv" style="display: none;">
+                                <label class="form-label fw-bold">🚚 سعر التوصيل (ج.م)</label>
+                                <input type="number" class="form-control" id="deliveryFeeInput" placeholder="أدخل سعر التوصيل" value="10" min="0" step="0.5" oninput="updateNewOrderTotal()">
+                            </div>
+
+                            <!-- ملاحظات الطلب -->
+                            <div class="mb-3">
+                                <label class="form-label fw-bold">📝 ملاحظات إضافية</label>
+                                <textarea class="form-control" id="orderNotes" placeholder="مثال: بدون ملح، بدون بصل..." rows="2"></textarea>
+                            </div>
+
+                            <!-- المنتجات المحددة -->
+                            <div class="selected-items-box">
+                                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem; padding-bottom: 0.5rem; border-bottom: 2px solid var(--border);">
+                                    <span style="font-weight: 600; font-size: 0.95rem; color: var(--gray-800);">🛒 المنتجات المحددة</span>
+                                    <span id="selectedItemsCount" style="background: var(--primary); color: white; padding: 0.2rem 0.6rem; border-radius: 12px; font-size: 0.8rem; font-weight: 600;">0</span>
+                                </div>
+                                <div id="selectedItemsList" style="max-height: 180px; overflow-y: auto; margin-bottom: 0.75rem;">
+                                    <div style="text-align: center; color: var(--gray-500); padding: 1.5rem; font-size: 0.9rem;">
+                                        لم يتم اختيار أي منتج
+                                    </div>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+
+                    <!-- القسم الأيسر: الأصناف -->
+                    <div class="menu-items-section">
+                        <label class="form-label fw-bold mb-3">🍽️ الأصناف المتاحة</label>
+                        
+                        <!-- أزرار الفئات -->
+                        <div id="categoryButtons" class="category-tabs mb-3"></div>
+                        
+                        <!-- قائمة المنتجات -->
+                        <div id="menuItemsList"></div>
+                    </div>
+                </div>
+                <div class="modal-footer" style="display: flex; justify-content: space-between; align-items: center;">
+                    <!-- الإجمالي -->
+                    <div style="background: linear-gradient(135deg, rgba(90, 103, 216, 0.15) 0%, rgba(107, 70, 193, 0.15) 100%); padding: 0.75rem 1.5rem; border-radius: 8px; border: 2px solid var(--primary);">
+                        <span style="font-size: 0.9rem; font-weight: 600; color: var(--gray-700); margin-left: 0.5rem;">الإجمالي:</span>
+                        <span style="font-weight: 700; font-size: 1.5rem; color: var(--primary);" id="orderTotal">0.00 ج.م</span>
+                    </div>
+                    
+                    <!-- الأزرار -->
+                    <div style="display: flex; gap: 0.75rem;">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">إغلاق</button>
+                        <button type="button" class="btn btn-primary btn-lg" onclick="createNewOrder()">
+                            <i class="fas fa-check-circle"></i> إنشاء الطلب
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- نموذج إضافة صنف -->
+    <div class="modal fade" id="addMenuModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">إضافة صنف جديد</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="addMenuForm">
+                        <div class="mb-3">
+                            <label class="form-label">اسم الصنف</label>
+                            <input type="text" class="form-control" id="menuName" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">الفئة</label>
+                            <select class="form-select" id="menuCategory" required>
+                                <option value="">اختر الفئة...</option>
+                                <option value="الفطير الحادق">الفطير الحادق</option>
+                                <option value="الفطير الحلو">الفطير الحلو</option>
+                                <option value="الفطير المكس">الفطير المكس</option>
+                                <option value="المقبلات">المقبلات</option>
+                                <option value="الحواوشي">الحواوشي</option>
+                                <option value="السندوتشات السوري">السندوتشات السوري</option>
+                                <option value="البيتزا الايطالي">البيتزا الايطالي</option>
+                                <option value="البيتزا المكس">البيتزا المكس</option>
+                                <option value="الكريب">الكريب</option>
+                                <option value="الكريب المكس">الكريب المكس</option>
+                                <option value="المكرونات الايطالي">المكرونات الايطالي</option>
+                                <option value="المكرونات المكس">المكرونات المكس</option>
+                                <option value="الحرش">الحرش</option>
+                                <option value="المشاوي">المشاوي</option>
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">السعر الأساسي (ج.م) - حجم وسط</label>
+                            <input type="number" class="form-control" id="menuPrice" step="0.01" required>
+                        </div>
+                        <div class="mb-3" style="background: #f8f9fa; padding: 1rem; border-radius: 8px;">
+                            <label class="form-label" style="font-weight: 600; margin-bottom: 1rem; display: block;">📏 الأحجام والأسعار:</label>
+                            <div class="row g-3">
+                                <div class="col-md-4">
+                                    <label class="form-label" style="font-size: 0.9rem;">صغير (ج.م)</label>
+                                    <input type="number" class="form-control" id="sizeSmallPrice" step="0.01" placeholder="سعر الحجم الصغير" required>
+                                </div>
+                                <div class="col-md-4">
+                                    <label class="form-label" style="font-size: 0.9rem;">وسط (ج.م)</label>
+                                    <input type="number" class="form-control" id="sizeMediumPrice" step="0.01" placeholder="سعر الحجم الوسط" required>
+                                </div>
+                                <div class="col-md-4">
+                                    <label class="form-label" style="font-size: 0.9rem;">كبير (ج.م)</label>
+                                    <input type="number" class="form-control" id="sizeLargePrice" step="0.01" placeholder="سعر الحجم الكبير" required>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">الوصف</label>
+                            <textarea class="form-control" id="menuDescription"></textarea>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">إغلاق</button>
+                    <button type="button" class="btn btn-primary" onclick="saveMenuItem()">حفظ</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- نموذج إضافة موظف -->
+    <div class="modal fade" id="addEmployeeModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">إضافة موظف جديد</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="addEmployeeForm">
+                        <div class="mb-3">
+                            <label class="form-label">الاسم</label>
+                            <input type="text" class="form-control" id="employeeName" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">الوظيفة</label>
+                            <select class="form-control" id="employeePosition" required>
+                                <option value="شيف">شيف</option>
+                                <option value="كاشير">كاشير</option>
+                                <option value="سائق">سائق</option>
+                                <option value="عامل">عامل</option>
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">البريد الإلكتروني</label>
+                            <input type="email" class="form-control" id="employeeEmail" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">رقم الهاتف</label>
+                            <input type="tel" class="form-control" id="employeePhone" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">الراتب (ج.م)</label>
+                            <input type="number" class="form-control" id="employeeSalary" step="0.01" required>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">إغلاق</button>
+                    <button type="button" class="btn btn-primary" onclick="saveEmployee()">حفظ</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- نموذج إضافة مادة للمخزون -->
+    <div class="modal fade" id="addInventoryModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">إضافة مادة جديدة</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="addInventoryForm">
+                        <div class="mb-3">
+                            <label class="form-label">اسم المادة</label>
+                            <input type="text" class="form-control" id="inventoryName" placeholder="مثال: دجاج، بطاطس، زيت" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">الكمية</label>
+                            <input type="number" class="form-control" id="inventoryQuantity" step="0.1" min="0" placeholder="أدخل الكمية" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">الوحدة</label>
+                            <select class="form-control" id="inventoryUnit" required>
+                                <option value="كغ">كيلوجرام (كغ)</option>
+                                <option value="لتر">لتر</option>
+                                <option value="عدد">عدد/قطعة</option>
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">الحد الأدنى</label>
+                            <input type="number" class="form-control" id="inventoryMinimum" step="0.1" min="0" value="5" placeholder="كمية التنبيه عند النقص" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">الفئة</label>
+                            <select class="form-control" id="inventoryCategory">
+                                <option value="لحوم">لحوم ودواجن</option>
+                                <option value="خضروات">خضروات</option>
+                                <option value="توابل">توابل</option>
+                                <option value="زيوت">زيوت ودهون</option>
+                                <option value="عام">عام</option>
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">السعر (ج.م)</label>
+                            <input type="number" class="form-control" id="inventoryPrice" step="0.01" min="0" placeholder="سعر الوحدة" required>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">إغلاق</button>
+                    <button type="button" class="btn btn-primary" onclick="saveInventoryItem()">حفظ</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- نموذج تعديل مادة المخزون -->
+    <div class="modal fade" id="editInventoryModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">تعديل المادة</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="editInventoryForm">
+                        <input type="hidden" id="editInventoryId">
+                        <div class="mb-3">
+                            <label class="form-label">اسم المادة</label>
+                            <input type="text" class="form-control" id="editInventoryName" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">الكمية</label>
+                            <input type="number" class="form-control" id="editInventoryQuantity" step="0.1" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">الوحدة</label>
+                            <input type="text" class="form-control" id="editInventoryUnit" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">الحد الأدنى</label>
+                            <input type="number" class="form-control" id="editInventoryMinimum" step="0.1" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">السعر (ج.م)</label>
+                            <input type="number" class="form-control" id="editInventoryPrice" step="0.01" required>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">إغلاق</button>
+                    <button type="button" class="btn btn-primary" onclick="updateInventoryItem()">حفظ التعديلات</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</body>
+</html>

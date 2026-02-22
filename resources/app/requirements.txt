@@ -1,0 +1,29 @@
+# Backend Framework & Database
+Flask==3.1.0
+Flask-SQLAlchemy==3.1.1
+SQLAlchemy==2.1.3
+Flask-CORS==4.0.0
+
+# Environment & Configuration
+python-dotenv==1.0.1
+
+# Utilities
+python-dateutil==2.8.2
+Werkzeug==3.1.0
+Jinja2==3.1.4
+
+# PDF & Reporting
+reportlab==4.1.0
+
+# Additional Security & Validation
+itsdangerous==2.1.2
+MarkupSafe==2.1.5
+
+# Data Validation
+pydantic==2.8.2
+
+# Logging & Debugging (Optional but recommended)
+Flask-DebugToolbar==0.14.1
+
+# Rate Limiting & Security
+Flask-Limiter==3.8.1
